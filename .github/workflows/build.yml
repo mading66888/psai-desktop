@@ -25,7 +25,7 @@ jobs:
         include:
           - platform: windows-latest
             rust_targets: ''
-            build_args: ''
+            build_args: '--bundles nsis'
             name: windows
           # macOS 通用二进制：同时打 arm64 + x64，产物一个 dmg 兼容 Intel 与 Apple Silicon
           - platform: macos-latest
