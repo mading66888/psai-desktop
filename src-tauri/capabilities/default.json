@@ -1,0 +1,9 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "PSAI 桌面客户端默认权限（最小化：仅核心能力）",
+  "windows": ["main"],
+  "permissions": [
+    "core:default"
+  ]
+}

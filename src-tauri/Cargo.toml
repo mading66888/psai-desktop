@@ -1,0 +1,28 @@
+[package]
+name = "psai-desktop"
+version = "0.1.0"
+description = "PSAI 客服桌面客户端（Tauri v2 轻量壳）"
+authors = ["PSAI"]
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+# 只做「壳」：窗口 / 托盘 / 导航锁定；业务代码全在服务端。
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-single-instance = "2"
+tauri-plugin-notification = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[features]
+# 默认用系统 WebView2 / WKWebView；custom-protocol 供 tauri build 打包时启用
+custom-protocol = ["tauri/custom-protocol"]
+
+[profile.release]
+panic = "abort"
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true

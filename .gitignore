@@ -1,0 +1,14 @@
+# Rust / Cargo 构建产物（体积大，无需入库，CI 会重新编译）
+target/
+src-tauri/target/
+
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# 编辑器
+.vscode/
+.idea/
+
+# 依赖目录（本项目不用 Node，防误提交）
+node_modules/
