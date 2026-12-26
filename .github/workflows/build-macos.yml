@@ -15,6 +15,8 @@ permissions:
 env:
   PSAI_APP_URL: https://dw.yingxinkf.org/client
   PSAI_ALLOW_HOSTS: dw.yingxinkf.org,dw.56kf.org,yingxinkf.org,56kf.org,kefu009.com,56kefu.com
+  # 自动更新签名私钥（Tauri 强制校验，缺失则构建失败）。内容存于仓库 Secret。
+  TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
 
 jobs:
   macos:
@@ -47,6 +49,8 @@ jobs:
           path: |
             src-tauri/target/universal-apple-darwin/release/bundle/**/*.dmg
             src-tauri/target/**/release/bundle/**/*.dmg
+            src-tauri/target/**/release/bundle/**/*.tar.gz
+            src-tauri/target/**/release/bundle/**/*.sig
           if-no-files-found: warn
 
       - name: Release (attach dmg)
@@ -57,4 +61,6 @@ jobs:
           files: |
             src-tauri/target/universal-apple-darwin/release/bundle/**/*.dmg
             src-tauri/target/**/release/bundle/**/*.dmg
+            src-tauri/target/**/release/bundle/**/*.tar.gz
+            src-tauri/target/**/release/bundle/**/*.sig
           fail_on_unmatched_files: false

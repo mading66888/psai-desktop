@@ -34,3 +34,11 @@ pub fn host_allowed(host: &str, allow: &[String]) -> bool {
         .iter()
         .any(|d| h == *d || h.ends_with(&format!(".{}", d)))
 }
+
+/// 崩溃上报接口（我们自己的服务器）。前端 JS 异常 / 白屏 / Rust panic 都发到这里。
+pub fn crash_url() -> String {
+    option_env!("PSAI_CRASH_URL")
+        .unwrap_or("https://dw.yingxinkf.org/api/crash")
+        .trim()
+        .to_string()
+}

@@ -16,6 +16,8 @@ permissions:
 env:
   PSAI_APP_URL: https://dw.yingxinkf.org/client
   PSAI_ALLOW_HOSTS: dw.yingxinkf.org,dw.56kf.org,yingxinkf.org,56kf.org,kefu009.com,56kefu.com
+  # 自动更新签名私钥（Tauri 强制校验，缺失则构建失败）。内容存于仓库 Secret。
+  TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
 
 jobs:
   build:
@@ -61,6 +63,8 @@ jobs:
             src-tauri/target/**/release/bundle/**/*.msi
             src-tauri/target/**/release/bundle/**/*.exe
             src-tauri/target/**/release/bundle/**/*.dmg
+            src-tauri/target/**/release/bundle/**/*.sig
+            src-tauri/target/**/release/bundle/**/*.tar.gz
           if-no-files-found: warn
 
       # 打 v* 标签时，把安装包挂到 Release，生成稳定公开下载地址：
@@ -79,4 +83,6 @@ jobs:
             src-tauri/target/**/release/bundle/**/*.msi
             src-tauri/target/**/release/bundle/**/*.exe
             src-tauri/target/**/release/bundle/**/*.dmg
+            src-tauri/target/**/release/bundle/**/*.sig
+            src-tauri/target/**/release/bundle/**/*.tar.gz
           fail_on_unmatched_files: false
