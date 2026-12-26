@@ -1,6 +1,9 @@
 name: probe-macos-labels
 on:
   workflow_dispatch:
+  push:
+    tags:
+      - 'probe-*'
 jobs:
   probe:
     strategy:
