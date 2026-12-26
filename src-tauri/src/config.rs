@@ -6,10 +6,10 @@
 /// 窗口标题。
 pub const APP_TITLE: &str = "PSAI 客服";
 
-/// 入口 URL：唯一加载地址。默认正式后台域名。
+/// 入口 URL：唯一加载地址。默认正式客户端专用入口（不暴露后台隐蔽路径）。
 pub fn app_url() -> String {
     option_env!("PSAI_APP_URL")
-        .unwrap_or("https://dw.yingxinkf.org")
+        .unwrap_or("https://dw.yingxinkf.org/client")
         .trim()
         .to_string()
 }

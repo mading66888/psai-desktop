@@ -14,7 +14,7 @@ permissions:
 
 # 编译期注入：入口域名 + 壳内导航白名单（改这里需要重新打包）。
 env:
-  PSAI_APP_URL: https://dw.yingxinkf.org
+  PSAI_APP_URL: https://dw.yingxinkf.org/client
   PSAI_ALLOW_HOSTS: dw.yingxinkf.org,dw.56kf.org,yingxinkf.org,56kf.org,kefu009.com,56kefu.com
 
 jobs:
