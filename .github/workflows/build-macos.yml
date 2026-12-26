@@ -19,7 +19,7 @@ env:
 jobs:
   macos:
     # 固定到具体镜像，避免 macos-latest 解析到暂无容量的池子
-    runs-on: macos-15
+    runs-on: macos-13
     steps:
       - uses: actions/checkout@v4
 
