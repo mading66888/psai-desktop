@@ -8,6 +8,10 @@ on:
     tags:
       - 'v*'
 
+# 创建 Release / 上传附件需要写权限（新版仓库默认只读）
+permissions:
+  contents: write
+
 # 编译期注入：入口域名 + 壳内导航白名单（改这里需要重新打包）。
 env:
   PSAI_APP_URL: https://dw.yingxinkf.org
@@ -58,3 +62,21 @@ jobs:
             src-tauri/target/**/release/bundle/**/*.exe
             src-tauri/target/**/release/bundle/**/*.dmg
           if-no-files-found: warn
+
+      # 打 v* 标签时，把安装包挂到 Release，生成稳定公开下载地址：
+      # https://github.com/mading66888/psai-desktop/releases/latest
+      - name: Release (attach installers)
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: PSAI 客户端 ${{ github.ref_name }}
+          body: |
+            自动构建产物：
+            - Windows：`.msi` / `.exe`
+            - macOS（Apple Silicon + Intel 通用）：`.dmg`
+          files: |
+            src-tauri/target/**/release/bundle/**/*.msi
+            src-tauri/target/**/release/bundle/**/*.exe
+            src-tauri/target/**/release/bundle/**/*.dmg
+          fail_on_unmatched_files: false
