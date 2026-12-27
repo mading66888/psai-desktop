@@ -14,7 +14,7 @@ permissions:
 
 # 编译期注入：入口域名 + 壳内导航白名单（改这里需要重新打包）。
 env:
-  PSAI_APP_URL: https://dw.yingxinkf.org/client
+  PSAI_APP_URL: https://ceshi.kefu009.com/rtc_selftest.html
   PSAI_ALLOW_HOSTS: dw.yingxinkf.org,dw.56kf.org,yingxinkf.org,56kf.org,kefu009.com,56kefu.com
   # 自动更新签名私钥（Tauri 强制校验，缺失则构建失败）。内容存于仓库 Secret。
   TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
