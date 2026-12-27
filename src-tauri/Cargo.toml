@@ -1,6 +1,6 @@
 [package]
 name = "psai-desktop"
-version = "0.1.3"
+version = "0.1.4"
 description = "PSAI 客服桌面客户端（Tauri v2 轻量壳）"
 authors = ["PSAI"]
 edition = "2021"
