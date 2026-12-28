@@ -96,6 +96,22 @@ const HARDEN_JS: &str = r##"
   });
 
   window.addEventListener('offline', showRetry);
+
+  // 桌面壳桥：页面用它请求「任务栏图标闪烁 / 系统通知」。
+  // 通过 Tauri 内部 IPC 调用 Rust 命令（withGlobalTauri=false 时用 __TAURI_INTERNALS__）。
+  window.__psaiShell = {
+    flash: function () {
+      try { window.__TAURI_INTERNALS__.invoke('flash_taskbar'); } catch (e) {}
+    },
+    notify: function (title, body) {
+      try {
+        window.__TAURI_INTERNALS__.invoke('desktop_notify', {
+          title: String(title || ''),
+          body: String(body || '')
+        });
+      } catch (e) {}
+    }
+  };
 })();
 "##;
 
@@ -151,6 +167,19 @@ fn focus_main(app: &tauri::AppHandle) {
         let _ = w.show();
         let _ = w.set_focus();
     }
+}
+
+/// 页面请求：任务栏图标闪烁（Windows `FlashWindowEx`，聚焦窗口后自动停止）。
+#[tauri::command]
+fn flash_taskbar(window: tauri::WebviewWindow) {
+    let _ = window.request_user_attention(Some(tauri::UserAttentionType::Informational));
+}
+
+/// 页面请求：弹一条系统通知（内部消息 / 新的好友申请）。
+#[tauri::command]
+fn desktop_notify(app: tauri::AppHandle, title: String, body: String) {
+    use tauri_plugin_notification::NotificationExt;
+    let _ = app.notification().builder().title(title).body(body).show();
 }
 
 /// 桌面壳接管 WebView2 的摄像头/麦克风授权。
@@ -209,6 +238,8 @@ fn main() {
         .plugin(tauri_plugin_notification::init())
         // 自动更新（签名强制校验，endpoints/pubkey 见 tauri.conf.json）
         .plugin(tauri_plugin_updater::Builder::new().build())
+        // 页面通过注入桥请求的命令：任务栏闪烁 / 系统通知
+        .invoke_handler(tauri::generate_handler![flash_taskbar, desktop_notify])
         .setup(move |app| {
             // 组装注入脚本（带上上次进程崩溃记录）
             let pending = take_pending_panic();
