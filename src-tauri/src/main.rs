@@ -203,7 +203,11 @@ fn main() {
             let reload_i = MenuItem::with_id(app, "reload", "重新加载页面", true, None::<&str>)?;
             let quit_i = MenuItem::with_id(app, "quit", "退出", true, None::<&str>)?;
             let menu = Menu::with_items(app, &[&show_i, &reload_i, &quit_i])?;
-            let _tray = TrayIconBuilder::new()
+            let mut tray = TrayIconBuilder::new();
+            if let Some(icon) = app.default_window_icon() {
+                tray = tray.icon(icon.clone());
+            }
+            let _tray = tray
                 .menu(&menu)
                 .show_menu_on_left_click(true)
                 .on_menu_event(|app, ev| match ev.id().as_ref() {
