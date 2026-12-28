@@ -29,8 +29,9 @@ jobs:
             rust_targets: ''
             build_args: '--bundles nsis'
             name: windows
-          # macOS 通用二进制：同时打 arm64 + x64，产物一个 dmg 兼容 Intel 与 Apple Silicon
-          - platform: macos-latest
+          # macOS 通用二进制：同时打 arm64 + x64，产物一个 dmg 兼容 Intel 与 Apple Silicon。
+          # 用 macos-15-intel：macos-latest(arm64) 自 2026-11 起容量紧张，任务会排队 15 分钟后被取消。
+          - platform: macos-15-intel
             rust_targets: 'aarch64-apple-darwin,x86_64-apple-darwin'
             build_args: '--target universal-apple-darwin'
             name: macos-universal

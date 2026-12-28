@@ -20,8 +20,9 @@ env:
 
 jobs:
   macos:
-    # 固定到具体镜像，避免 macos-latest 解析到暂无容量的池子
-    runs-on: macos-13
+    # macos-13 已于 2025-12-04 下线；macos-latest 现为 arm64 且容量紧张，
+    # macos-15-intel 是当前唯一可用的 Intel 托管镜像。
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
 
