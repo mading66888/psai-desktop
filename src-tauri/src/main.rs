@@ -153,6 +153,48 @@ fn focus_main(app: &tauri::AppHandle) {
     }
 }
 
+/// 桌面壳接管 WebView2 的摄像头/麦克风授权。
+///
+/// wry 只为剪贴板注册了权限处理器；WebView2 在未处理 `PermissionRequested`
+/// 事件时会静默拒绝 `getUserMedia`，导致桌面端语音/视频拿不到设备（网页端正常）。
+/// 这里显式放行 CAMERA / MICROPHONE 两类请求，其它权限维持系统默认处理。
+/// 最终仍受操作系统隐私开关约束（Windows 设置 → 隐私 → 相机/麦克风）。
+#[cfg(target_os = "windows")]
+fn install_media_permissions(webview: &tauri::WebviewWindow) {
+    use webview2_com::Microsoft::Web::WebView2::Win32::{
+        COREWEBVIEW2_PERMISSION_KIND, COREWEBVIEW2_PERMISSION_KIND_CAMERA,
+        COREWEBVIEW2_PERMISSION_KIND_MICROPHONE, COREWEBVIEW2_PERMISSION_STATE_ALLOW,
+    };
+    use webview2_com::PermissionRequestedEventHandler;
+
+    let _ = webview.with_webview(|platform| unsafe {
+        let core = match platform.controller().CoreWebView2() {
+            Ok(c) => c,
+            Err(_) => return,
+        };
+        let handler = PermissionRequestedEventHandler::create(Box::new(|_sender, args| {
+            let Some(args) = args else { return Ok(()) };
+            unsafe {
+                let mut kind = COREWEBVIEW2_PERMISSION_KIND::default();
+                args.PermissionKind(&mut kind)?;
+                if kind == COREWEBVIEW2_PERMISSION_KIND_CAMERA
+                    || kind == COREWEBVIEW2_PERMISSION_KIND_MICROPHONE
+                {
+                    args.SetState(COREWEBVIEW2_PERMISSION_STATE_ALLOW)?;
+                }
+            }
+            Ok(())
+        }));
+        let mut token = 0i64;
+        let _ = core.add_PermissionRequested(&handler, &mut token);
+    });
+}
+
+/// 非 Windows 平台暂无需要（macOS 由 wry 处理 requestMediaCapturePermission，
+/// 只需 Info.plist 声明 NSCameraUsageDescription / NSMicrophoneUsageDescription）。
+#[cfg(not(target_os = "windows"))]
+fn install_media_permissions(_webview: &tauri::WebviewWindow) {}
+
 fn main() {
     install_panic_hook();
 
@@ -181,7 +223,7 @@ fn main() {
             let url = url_str.parse().expect("PSAI_APP_URL 不是合法 URL");
 
             let allow_nav = allow.clone();
-            WebviewWindowBuilder::new(app, "main", WebviewUrl::External(url))
+            let main_win = WebviewWindowBuilder::new(app, "main", WebviewUrl::External(url))
                 .title(config::APP_TITLE)
                 .inner_size(1280.0, 860.0)
                 .min_inner_size(960.0, 640.0)
@@ -197,6 +239,9 @@ fn main() {
                     }
                 })
                 .build()?;
+
+            // 放行 WebView2 的摄像头/麦克风授权（桌面端 getUserMedia 必需）
+            install_media_permissions(&main_win);
 
             // 托盘：打开主界面 / 重新加载 / 退出
             let show_i = MenuItem::with_id(app, "show", "打开主界面", true, None::<&str>)?;

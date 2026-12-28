@@ -1,6 +1,6 @@
 [package]
 name = "psai-desktop"
-version = "0.1.4"
+version = "0.1.5"
 description = "PSAI 客服桌面客户端（Tauri v2 轻量壳）"
 authors = ["PSAI"]
 edition = "2021"
@@ -17,6 +17,12 @@ tauri-plugin-notification = "2"
 tauri-plugin-updater = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+
+# Windows：桌面壳需要接管 WebView2 的摄像头/麦克风授权（wry 只为剪贴板注册了
+# 权限处理器，未处理 PermissionRequested 时 getUserMedia 会被静默拒绝）。
+# 版本需与 tauri 内部所用一致，否则类型不匹配。
+[target.'cfg(windows)'.dependencies]
+webview2-com = "0.39"
 
 [features]
 # 默认用系统 WebView2 / WKWebView；custom-protocol 供 tauri build 打包时启用
